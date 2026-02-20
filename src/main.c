@@ -40,8 +40,19 @@ int main(void) {
     }
 
     while (accumulator >= dt) {
-      for (int i = 0; i < count; i++)
+      for (int i = 0; i < count;) {
         body_integrate(&bodies[i], dt, gravity);
+
+        float x = bodies[i].pos.x;
+        float r = bodies[i].radius;
+
+        if (x + r < 0 || x - r > W) {
+          bodies[i] = bodies[count - 1];
+          count--;
+        } else {
+          i++;
+        }
+      }
 
       // collisions body-body
       for (int i = 0; i < count; i++) {
@@ -61,7 +72,7 @@ int main(void) {
     ClearBackground((Color){18, 18, 26, 255});
 
     DrawLine(0, (int)groundY, W, (int)groundY, LIGHTGRAY);
-    DrawText("LMB: spawn ball | SPACE: impulse to first ball", 20, 20, 20,
+    DrawText("LMB: spawn ball | SPACE: impulse to last ball", 20, 20, 20,
              RAYWHITE);
 
     for (int i = 0; i < count; i++) {
